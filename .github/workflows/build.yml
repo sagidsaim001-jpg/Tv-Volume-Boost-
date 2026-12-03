@@ -26,20 +26,15 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Install Android SDK packages
+      - name: Check preinstalled Android SDK
         shell: bash
         run: |
           set -eu
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            echo "sdkmanager not found: $SDKMANAGER"
-            find "$ANDROID_HOME" -name sdkmanager -type f 2>/dev/null || true
-            exit 1
-          fi
-          # Do not enable pipefail here: sdkmanager closes the license pipe
-          # after accepting, which can make the 'yes' process exit with SIGPIPE.
-          yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -d "$ANDROID_HOME/platforms"
+          ls -1 "$ANDROID_HOME/platforms"
+          test -d "$ANDROID_HOME/build-tools"
+          ls -1 "$ANDROID_HOME/build-tools"
 
       - name: Build debug APK
         run: gradle --no-daemon clean assembleDebug

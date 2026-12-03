@@ -142,9 +142,12 @@ class MainActivity : Activity() {
         status.text = "Effect is OFF"
     }
 
-    override fun onStop() {
+    // Do not release the global effect in onStop(): users need it to remain active
+    // while switching to YouTube or another media app. Android may still kill the
+    // process under memory pressure; a foreground service is a future hardening step.
+    override fun onDestroy() {
         disableEffect()
-        super.onStop()
+        super.onDestroy()
     }
 
     private fun matchWrap() = LinearLayout.LayoutParams(
@@ -153,7 +156,7 @@ class MainActivity : Activity() {
     )
 
     companion object {
-        // 0..6000 millibels = 0..6 dB. Kept conservative to reduce clipping risk.
+        // 600 millibels = 6 dB. Kept conservative to reduce clipping risk.
         private const val MAX_GAIN_MB = 600
     }
 }

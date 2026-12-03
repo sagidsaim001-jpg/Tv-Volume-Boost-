@@ -1,8 +1,12 @@
 package com.tvvolumeboost
 
 import android.app.Activity
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.pm.PackageManager
 import android.media.audiofx.LoudnessEnhancer
 import android.os.Bundle
+import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -21,7 +25,34 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.decorView.keepScreenOn = true
+        createNotificationChannel()
+        requestNotificationPermissionIfNeeded()
         buildUi()
+    }
+
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                NOTIFICATION_CHANNEL_ID,
+                "Volume booster",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Status notifications for TV Volume Boost"
+            }
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(
+                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                REQUEST_NOTIFICATIONS
+            )
+        }
     }
 
     private fun buildUi() {
@@ -158,5 +189,7 @@ class MainActivity : Activity() {
     companion object {
         // 600 millibels = 6 dB. Kept conservative to reduce clipping risk.
         private const val MAX_GAIN_MB = 600
+        private const val NOTIFICATION_CHANNEL_ID = "volume_boost_status"
+        private const val REQUEST_NOTIFICATIONS = 4101
     }
 }
